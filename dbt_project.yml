@@ -1,0 +1,31 @@
+# Snowflake + dbt gym: one dbt project, two engines.
+#   dbt build                     DuckDB file gym.duckdb (target dev; prod and ci are for lesson D06)
+#   dbt build --target snowflake  your Snowflake trial account (lesson S08)
+name: gym
+version: "1.0.0"
+config-version: 2
+profile: gym
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
+clean-targets: ["target", "dbt_packages", "logs"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  gym:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+    lessons:
+      +materialized: view
+      +schema: lessons

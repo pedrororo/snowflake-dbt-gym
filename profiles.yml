@@ -1,0 +1,33 @@
+# dbt reads this file because it sits in the folder you run dbt from.
+# Local targets share one DuckDB file; dbt prefixes each schema with the target's schema
+# (dev_marts, prod_marts, ci_marts). The snowflake target reads your account from environment
+# variables and signs in with a key pair: lessons/S01 and S08 show how to set them.
+gym:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: gym.duckdb
+      schema: dev
+      threads: 4
+    prod:
+      type: duckdb
+      path: gym.duckdb
+      schema: prod
+      threads: 4
+    ci:
+      type: duckdb
+      path: gym.duckdb
+      schema: ci
+      threads: 4
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'not-set') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', 'not-set') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH', env_var('HOME', '') ~ '/.snowflake/gym_rsa_key.p8') }}"
+      role: gym_developer
+      warehouse: gym_wh
+      database: gym
+      schema: dev
+      threads: 4
+      query_tag: snowflake_dbt_gym

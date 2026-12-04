@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: stg_ad_spend
+    description: One row per report_date × campaign_id; the latest load wins (lesson D01).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [report_date, campaign_id]
+    columns:
+      - name: platform
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [google_ads, meta_ads, tiktok_ads]
+      - name: currency
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [BRL, USD]
+      - name: spend
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+  - name: stg_campaigns
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]
+
+  - name: stg_orders
+    description: One row per order, latest state; order_date is the São Paulo business day.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [paid, cancelled, refunded]
+      - name: utm_source
+        description: A few unknown values are a warning to investigate; more than 10 stops the run (lesson D02).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [google, meta, tiktok, organic, email, direct]
+              config:
+                warn_if: ">0"
+                error_if: ">10"
+
+  - name: stg_fx_rates
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [rate_date, currency]
+
+unit_tests:
+  - name: late_evening_order_belongs_to_the_previous_day
+    description: >
+      23:30 in São Paulo is 02:30 UTC the next day; the business day is the São Paulo one.
+      The same order loaded twice keeps its latest state.
+    model: stg_orders
+    given:
+      - input: source('raw', 'orders')
+        rows:
+          - {order_id: O1, ordered_at: "2026-10-01 02:30:00", status: paid, revenue_brl: "100.00", updated_at: "2026-10-01 02:35:00", _loaded_at: "2026-10-02 09:15:00"}
+          - {order_id: O1, ordered_at: "2026-10-01 02:30:00", status: refunded, revenue_brl: "100.00", updated_at: "2026-10-05 12:00:00", _loaded_at: "2026-10-06 09:15:00"}
+          - {order_id: O2, ordered_at: "2026-10-01 03:00:00", status: paid, revenue_brl: "50.00", updated_at: "2026-10-01 03:05:00", _loaded_at: "2026-10-02 09:15:00"}
+    expect:
+      rows:
+        - {order_id: O1, order_date: 2026-09-30, status: refunded}
+        - {order_id: O2, order_date: 2026-10-01, status: paid}

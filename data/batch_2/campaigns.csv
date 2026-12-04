@@ -1,0 +1,13 @@
+campaign_id,platform,campaign_name,channel,objective,daily_budget,owner,updated_at
+G01,google_ads,Search - Brand,paid_search,conversions,250,ana,2026-07-20 13:00:00
+G02,google_ads,Search - Generic,paid_search,conversions,800,ana,2026-07-20 13:00:00
+G03,google_ads,Shopping - All Products,paid_search,conversions,650,bruno,2026-10-01 14:30:00
+G04,google_ads,YouTube - Awareness,paid_video,awareness,400,bruno,2026-07-20 13:00:00
+M01,meta_ads,Prospecting - Lookalike,paid_social,conversions,110,carla,2026-07-22 10:00:00
+M02,meta_ads,Retargeting - 30 days,paid_social,conversions,70,diego,2026-09-15 11:20:00
+M03,meta_ads,Catalog - Advantage+,paid_social,conversions,90,carla,2026-07-22 10:00:00
+M04,meta_ads,Reels - Awareness,paid_social,awareness,50,carla,2026-08-14 16:00:00
+M05,meta_ads,Black Friday - Promo,paid_social,conversions,220,diego,2026-11-28 18:40:00
+T01,tiktok_ads,Spark Ads - UGC,paid_social,conversions,300,elisa,2026-07-25 15:00:00
+T02,tiktok_ads,TopView - Launch,paid_video,awareness,450,elisa,2026-11-29 13:10:00
+T03,tiktok_ads,In-Feed - Black Friday,paid_social,conversions,350,elisa,2026-10-29 17:45:00

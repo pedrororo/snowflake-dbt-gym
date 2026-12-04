@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: dim_campaign
+    description: SCD Type 2 campaign dimension, one row per version. Valid on day D when valid_from <= D < valid_to.
+    columns:
+      - name: campaign_version_key
+        data_tests: [unique, not_null]
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [paid_search, paid_social, paid_video]
+
+  - name: fct_ad_spend_daily
+    description: Spend per day and campaign in BRL, with the channel valid that day.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [report_date, campaign_id]
+    columns:
+      - name: channel
+        description: NULL would mean no campaign version covers the day.
+        data_tests: [not_null]
+      - name: spend_brl
+        description: NULL would mean no FX rate for a USD day.
+        data_tests: [not_null]
+      - name: campaign_version_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_campaign')
+                field: campaign_version_key
+
+  - name: fct_orders
+    description: One row per order, latest state. Incremental on _loaded_at (lesson D05).
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [paid, cancelled, refunded]
+
+  - name: mart_mmm_weekly
+    description: MMM input, one row per week × channel, explicit zeros; has_reporting_gap marks weeks with a missing platform report.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [week_start, channel]
+    columns:
+      - name: spend_brl
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"

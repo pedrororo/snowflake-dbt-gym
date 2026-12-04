@@ -1,0 +1,11 @@
+dim_campaign
+fct_ad_spend_daily
+fct_orders
+int_ad_spend_brl
+int_calendar
+int_fx_daily
+mart_mmm_weekly
+stg_ad_spend
+stg_campaigns
+stg_fx_rates
+stg_orders

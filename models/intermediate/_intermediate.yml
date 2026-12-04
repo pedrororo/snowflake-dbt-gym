@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: int_calendar
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+  - name: int_fx_daily
+    columns:
+      - name: rate_day
+        data_tests: [unique, not_null]
+      - name: rate_to_brl
+        description: NULL would mean a day before the first published rate.
+        data_tests: [not_null]
+  - name: int_ad_spend_brl
+    columns:
+      - name: spend_brl
+        data_tests: [not_null]
+
+unit_tests:
+  - name: weekend_and_holiday_use_the_last_published_rate
+    description: >
+      No rate on Saturday 5, Sunday 6 or Monday 7 September 2026 (Independence Day): all three
+      carry Friday's rate.
+    model: int_fx_daily
+    given:
+      - input: ref('int_calendar')
+        rows:
+          - {date_day: 2026-09-04}
+          - {date_day: 2026-09-05}
+          - {date_day: 2026-09-06}
+          - {date_day: 2026-09-07}
+      - input: ref('stg_fx_rates')
+        rows:
+          - {rate_date: 2026-09-04, currency: USD, rate_to_brl: 5.4100}
+          - {rate_date: 2026-09-08, currency: USD, rate_to_brl: 5.4500}
+    expect:
+      rows:
+        - {rate_day: 2026-09-04, rate_to_brl: 5.4100, is_carried_forward: false}
+        - {rate_day: 2026-09-05, rate_to_brl: 5.4100, is_carried_forward: true}
+        - {rate_day: 2026-09-06, rate_to_brl: 5.4100, is_carried_forward: true}
+        - {rate_day: 2026-09-07, rate_to_brl: 5.4100, is_carried_forward: true}

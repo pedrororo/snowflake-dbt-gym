@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Landing tables written outside dbt: scripts/load_raw_duckdb.py locally, COPY INTO on
+      Snowflake (lesson S02). Every column is text, as received, plus _file_name and _loaded_at.
+      Append-only: each batch adds rows, nothing is updated.
+    database: gym
+    schema: raw
+    config:
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after: {count: 26, period: hour}
+        error_after: {count: 50, period: hour}
+    tables:
+      - name: ad_spend
+        description: Daily spend per campaign from Google Ads, Meta Ads and TikTok Ads, in each account's currency.
+      - name: campaigns
+        description: Full extract of the campaigns table at every batch.
+      - name: orders
+        description: New or changed orders since the previous batch (incremental extract on updated_at).
+      - name: fx_rates
+        description: USD to BRL rate per business day. Nothing on weekends and holidays, so no freshness check.
+        config:
+          freshness: null

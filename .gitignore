@@ -1,0 +1,10 @@
+.venv/
+target/
+logs/
+dbt_packages/
+state/
+gym.duckdb
+gym.duckdb.wal
+__pycache__/
+.env.snowflake
+*.p8

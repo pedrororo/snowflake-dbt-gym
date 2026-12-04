@@ -1,0 +1,21 @@
+# Named selections (lesson D06). Use: dbt build --selector mmm
+selectors:
+  - name: daily
+    description: Everything a nightly run builds - models, the snapshot and their tests, minus the lesson trap.
+    default: true  # used when a command gets no --select, --exclude or --selector
+    definition:
+      union:
+        - method: path
+          value: models
+        - method: path
+          value: snapshots
+        - exclude:
+            - method: tag
+              value: trap
+
+  - name: mmm
+    description: The weekly MMM input and everything upstream of it (what an MMM refresh job needs).
+    definition:
+      method: fqn
+      value: mart_mmm_weekly
+      parents: true
