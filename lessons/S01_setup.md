@@ -20,7 +20,7 @@ more:** it runs 30 days from sign-up.
 
 ## 2. Do it (30 min)
 
-1. **Sign up** (you do this, not Claude): Snowflake free trial, **Enterprise edition** (S07's masking
+1. **Sign up** yourself: Snowflake free trial, **Enterprise edition** (S07's masking
    and row access policies need it; Standard caps Time Travel at 1 day), cloud AWS, the region closest
    to you (São Paulo if offered). Set up MFA when Snowsight asks. Note the sign-up date in `LOG.md`:
    the trial ends 30 days later.
@@ -28,8 +28,8 @@ more:** it runs 30 days from sign-up.
    places) with the result of `select current_user();`, and run sections 1–4.
 3. Make the key pair (the terminal commands are in section 5 of the worksheet), paste the public key
    body into the `alter user` line, run it. `describe user` shows `RSA_PUBLIC_KEY_FP`.
-4. Run section 6 for your account identifier. On your laptop, create
-   `~/Documents/personal_data/studies/snowflake_dbt_gym/.env.snowflake` (git ignores it):
+4. Run section 6 for your account identifier. On your laptop, create `.env.snowflake` in the
+   repository root (git ignores it):
    ```bash
    export SNOWFLAKE_ACCOUNT=<orgname-accountname from section 6>
    export SNOWFLAKE_USER=<your login name>
