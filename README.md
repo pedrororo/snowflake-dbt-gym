@@ -55,6 +55,42 @@ Snowflake and you have the week.
 6. **Say it in 60 s** in Portuguese (record it once on your phone).
 7. **Log:** one row in [`LOG.md`](LOG.md).
 
+## How the project is organised
+
+```mermaid
+flowchart LR
+    subgraph raw["raw (loaded by scripts/)"]
+        r1[ad_spend]
+        r2[campaigns]
+        r3[fx_rates]
+        r4[orders]
+    end
+    r1 --> s1[stg_ad_spend]
+    r2 --> s2[stg_campaigns]
+    r3 --> s3[stg_fx_rates]
+    r4 --> s4[stg_orders]
+    s2 --> snap["snap_campaigns<br/>(SCD2 snapshot)"] --> dim[dim_campaign]
+    cal[int_calendar] --> fx[int_fx_daily]
+    s3 --> fx --> brl[int_ad_spend_brl]
+    s1 --> brl --> spend[fct_ad_spend_daily]
+    dim --> spend
+    s4 --> orders["fct_orders<br/>(incremental)"]
+    spend & orders & dim & cal --> mmm[mart_mmm_weekly]
+```
+
+| Folder | What is there |
+|---|---|
+| `models/staging/` | One model per raw table (rename, cast, deduplicate), plus the sources and their tests |
+| `models/intermediate/` | A calendar, daily FX rates, and ad spend converted to BRL |
+| `models/marts/` | `dim_campaign`, `fct_ad_spend_daily`, `fct_orders` (incremental), `mart_mmm_weekly` |
+| `models/lessons/` | `d03_fanout_wrong`: a join that inflates totals on purpose (lesson D03) |
+| `snapshots/` | `snap_campaigns`: SCD2 history of each campaign (lesson D04) |
+| `tests/` | Singular tests: reconciliations between layers, the dimension's date ranges, one warning |
+| `macros/` | `to_brt_date`: a UTC timestamp to the São Paulo business day, per engine |
+| `snowflake/` | Worksheets S01–S08: load, VARIANT, streams and tasks, time travel, cost, governance, dbt |
+| `lessons/` | The lessons; `lessons/expected/` holds the expected model list for D06 |
+| `scripts/` | Data generator, DuckDB loader, Snowflake upload, the `q.py` query helper |
+
 ## The data and its traps
 
 `make data` regenerates `data/` (deterministic: the same files every time). Two batches, two mornings:

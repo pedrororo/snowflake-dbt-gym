@@ -1,0 +1,23 @@
+name: lesson checks
+
+# Runs every DuckDB lesson check (D01-D06) and the offline syntax check of the Snowflake
+# worksheets. No Snowflake account is needed.
+on:
+  push:
+  pull_request:
+
+jobs:
+  duckdb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dbt (make setup)
+        run: make setup
+      - name: Lesson checks D01-D06
+        run: make checks
+      - name: Snowflake worksheets compile (sqlglot, offline)
+        run: make sqlcheck
