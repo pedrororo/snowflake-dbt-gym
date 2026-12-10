@@ -1,48 +1,54 @@
 # Snowflake + dbt gym
 
-One dbt project, two engines: **DuckDB** on your laptop (free, offline, a build takes ~20 s) and
-**Snowflake** (a trial account). The data is fake marketing and sales data with the traps real data
-has: re-sent files, restatements, time zones, weekend FX rates, an outage, late orders, refunds,
-deletes, a campaign that changes channel, JSON that drifts. Each lesson goes
-**understand → practise → solve → break it → rewrite blind → say it in 60 s**.
+[![lesson checks](https://github.com/pedrororo/snowflake-dbt-gym/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/pedrororo/snowflake-dbt-gym/actions/workflows/checks.yml)
 
-## Start here (5 minutes)
+A dbt project for practising the parts of analytics engineering that real data makes hard. The data
+is fake marketing and sales data with the traps real data has: re-sent files, restatements, time
+zones, weekend FX rates, an outage, late orders, refunds, deletes, a campaign that changes channel,
+JSON that drifts. The models run on **DuckDB** (free and offline; a full build takes about 20 s, and
+CI runs every lesson check on each push). Each Snowflake lesson has a **worksheet** for a trial
+account.
+
+What it covers: sources and staging with deduplication and time zones · generic, singular and unit
+tests with warn thresholds · grain, fan-out and an as-of FX join · SCD2 snapshots and point-in-time
+joins · incremental models with late data and a lookback window · selectors, graph operators and
+Slim CI (`state:modified+ --defer`) · on Snowflake: `COPY INTO`, `VARIANT`, streams and tasks, Time
+Travel, cost control and masking policies.
+
+## Quick start
 
 ```bash
-cd ~/Documents/personal_data/studies/snowflake_dbt_gym
-source .venv/bin/activate        # installed already; `make setup` rebuilds it from requirements.txt
-make help                        # every target, one line each
-make day1                        # load batch 1 and build everything: Done. PASS=47 WARN=2
+git clone https://github.com/pedrororo/snowflake-dbt-gym && cd snowflake-dbt-gym
+make setup     # .venv with dbt-core, dbt-duckdb and dbt-snowflake (requirements.txt)
+make day1      # load batch 1 and build everything: Done. PASS=47 WARN=2
+make checks    # every lesson check (D01–D06), each from a fresh day 1, as CI runs them
+make help      # every target, one line each
 ```
 
-Then read [`lessons/00_your_dbt_and_snowflake_work.md`](lessons/00_your_dbt_and_snowflake_work.md).
+The two warnings are on purpose (lesson D02). 19 orders fall on days when their ad platform reported
+no spend: that's the TikTok outage of 10–12 Sep in the data. One order has a `utm_source` outside the
+accepted list. Both tests warn instead of failing; more than 10 unknown sources would stop the run.
 
-## The road
+## Lessons
 
-| Stage | Lessons | Time | Needs | Done when |
+| Track | Lessons | Time | Needs | Done when |
 |---|---|---|---|---|
-| 0. Your own work | [00](lessons/00_your_dbt_and_snowflake_work.md) | 30 min | nothing | you can say the three sentences of §7 |
-| 1. dbt, locally | [D01](lessons/D01_sources_staging.md) sources and staging · [D02](lessons/D02_tests.md) tests · [D03](lessons/D03_grain_fanout_mmm.md) grain, fan-out, MMM · [D04](lessons/D04_snapshots_scd2.md) snapshots, SCD2 · [D05](lessons/D05_incremental.md) incremental · [D06](lessons/D06_selectors_slim_ci.md) selectors, Slim CI | 6 × 45 min | this folder | each check passes, each blind rewrite is under 5 min |
-| 2. Snowflake | [S01](lessons/S01_setup.md) setup · [S02](lessons/S02_load.md) COPY INTO · [S03](lessons/S03_variant.md) VARIANT · [S04](lessons/S04_cdc_streams_tasks.md) CDC, streams, tasks · [S05](lessons/S05_time_travel.md) Time Travel · [S06](lessons/S06_performance_cost.md) cost · [S07](lessons/S07_governance.md) masking · [S08](lessons/S08_dbt_on_snowflake.md) dbt on Snowflake | 8 × 45 min | a trial (30 days from sign-up: start it when you have a free week) | S08's numbers match DuckDB |
-| 3. Capstone | one of A, B, C below | 1–3 days | stage 2 | a public commit you can link |
-| 4. Interview | every "say it in 60 s", out loud, recorded once | 20 min a day | — | no notes needed |
+| dbt, locally | [D01](lessons/D01_sources_staging.md) sources and staging · [D02](lessons/D02_tests.md) tests · [D03](lessons/D03_grain_fanout_mmm.md) grain, fan-out, MMM · [D04](lessons/D04_snapshots_scd2.md) snapshots, SCD2 · [D05](lessons/D05_incremental.md) incremental · [D06](lessons/D06_selectors_slim_ci.md) selectors, Slim CI | 6 × 45 min | this repository | each check passes, each blind rewrite takes under 5 min |
+| Snowflake | [S01](lessons/S01_setup.md) setup · [S02](lessons/S02_load.md) COPY INTO · [S03](lessons/S03_variant.md) VARIANT · [S04](lessons/S04_cdc_streams_tasks.md) CDC, streams, tasks · [S05](lessons/S05_time_travel.md) Time Travel · [S06](lessons/S06_performance_cost.md) cost · [S07](lessons/S07_governance.md) masking · [S08](lessons/S08_dbt_on_snowflake.md) dbt on Snowflake | 8 × 45 min | a Snowflake trial account | S08's numbers match DuckDB |
+| Capstone | one of A, B, C below | 1–3 days | the Snowflake track | a public commit |
 
-Stage 1 alone already answers most dbt interview questions. Do stage 2 when a process asks for
-Snowflake and you have the week.
+### Capstones (after S08)
 
-### Capstones (pick one after S08)
-
-- **A. Run the lab's Snowflake scripts for real (≈ 3 h).** On the same trial, run
-  `de-incident-lab/warehouse/snowflake/00_setup.sql`, `20_*.sql` ... `24_*.sql`, fix what breaks, and
-  replace the "Not executed here" section of the lab's `docs/snowflake_trial.md` with what you ran
-  (query IDs, errors, fixes). Turns "cenários simulados" into "rodei num trial do Snowflake". Smallest
-  and most visible.
-- **B. Jobs Index on Snowflake (1–2 days).** Add a `snowflake` target to the showcase's dbt project,
-  write `snowflake__` versions of the macros in `macros/cross_db.sql`, load the fake bronze Parquet with
-  `COPY INTO` (`MATCH_BY_COLUMN_NAME`), run `dbt build --target snowflake` twice, and compare every table
-  with DuckDB using `EXCEPT` both ways, the way you validated the dbt migration. The story: "the same
-  dbt project on DuckDB, Databricks and Snowflake".
-- **C. Slim CI for real (≈ 3 h).** Put the gym on GitHub (private) with a workflow that runs
+- **A. Run the incident lab's Snowflake scripts on a real account (≈ 3 h).** On the same trial, run
+  [de-incident-lab](https://github.com/pedrororo/de-incident-lab)'s `warehouse/snowflake/00_setup.sql`
+  and `20_*.sql` ... `24_*.sql`, fix what breaks, and record the query IDs, errors and fixes in its
+  `docs/snowflake_trial.md`.
+- **B. Jobs Index on Snowflake (1–2 days).** Add a `snowflake` target to the dbt project in
+  [jobs-index-showcase](https://github.com/pedrororo/jobs-index-showcase), write `snowflake__` versions
+  of the macros in `macros/cross_db.sql`, load the fake bronze Parquet with `COPY INTO`
+  (`MATCH_BY_COLUMN_NAME`), run `dbt build --target snowflake` twice, and compare every table with
+  DuckDB using `EXCEPT` both ways.
+- **C. Slim CI on pull requests (≈ 3 h).** Extend the CI workflow to run
   `dbt build --select state:modified+ --defer --state ...` against DuckDB on every pull request (D06, E3).
 
 ## How a lesson works
@@ -52,8 +58,8 @@ Snowflake and you have the week.
 3. **Solve** (20 min): exercises; the answers are folded under "Answer" (click to open). Write yours first.
 4. **Break it:** `make break-D01`, `make break-D05`: watch the test catch the bug.
 5. **Rewrite blind** (5 min): close the file, write the core part from memory, diff, rerun.
-6. **Say it in 60 s** in Portuguese (record it once on your phone).
-7. **Log:** one row in [`LOG.md`](LOG.md).
+6. **Say it in 60 s**: explain the idea out loud, without notes.
+7. **Log** what broke and how you fixed it, one row per session, in your own `LOG.md` (git ignores it).
 
 ## How the project is organised
 
@@ -119,10 +125,9 @@ batch 1 extracted 28 Nov 09:00 UTC (history since 1 Aug), batch 2 on 30 Nov.
 | incremental | D05 |
 | grain; star or OBT | D03 |
 | SCD2 | D04 |
-| Snowflake | 00 §7, S01–S08 |
+| Snowflake | S01–S08 |
 | the stakeholder disagrees with a number | D02 E4, D03 E3 |
 | Marketing Mix Modeling | D03 |
-| your Snowflake experience | 00 §7, S01 |
 | S3 → Snowflake | S02 |
 | CDC with DMS | S04 |
 | PHI / masking | S07 |
@@ -145,9 +150,9 @@ Ad-hoc SQL on the local database: `python scripts/q.py "select ..."`. dbt itself
 ## What's verified
 
 - **DuckDB part:** every check, both break targets and every exercise answer in D01–D06 were run on
-  4 Dec 2026; the numbers in the lessons come from those runs.
+  4 Dec 2026; the numbers in the lessons come from those runs. CI runs every check on each push.
 - **Snowflake part:** the worksheets in `snowflake/` are written from the Snowflake documentation and
-  pass `make sqlcheck` (sqlglot, offline). They have **not** run on an account yet: you'll be the first.
-  When a statement fails, fix it in the worksheet and note it in `LOG.md`. Expected numbers in S02–S08
+  pass `make sqlcheck` (sqlglot, offline, in CI). They have **not** run on a Snowflake account yet;
+  when a statement fails on a real account, the fix goes in the worksheet. Expected numbers in S02–S08
   come from the same data on DuckDB.
 - **Versions:** dbt-core 1.12, dbt-duckdb 1.11, dbt-snowflake 1.12, DuckDB 1.5 (`requirements.txt`).

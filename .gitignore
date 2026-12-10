@@ -8,3 +8,7 @@ gym.duckdb.wal
 __pycache__/
 .env.snowflake
 *.p8
+
+# Personal study notes: kept locally, never published
+LOG.md
+lessons/00_*.md
