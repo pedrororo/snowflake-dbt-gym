@@ -20,7 +20,7 @@ Travel, cost control and masking policies.
 ```bash
 git clone https://github.com/pedrororo/snowflake-dbt-gym && cd snowflake-dbt-gym
 make setup     # .venv with dbt-core, dbt-duckdb and dbt-snowflake (requirements.txt)
-make day1      # load batch 1 and build everything: Done. PASS=47 WARN=2
+make day1      # load batch 1 and build everything: Done. PASS=54 WARN=2
 make checks    # every lesson check (D01–D06), each from a fresh day 1, as CI runs them
 make help      # every target, one line each
 ```

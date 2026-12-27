@@ -85,7 +85,7 @@ parents, without the trap. Check with `dbt ls --selector spend_nightly --resourc
             - method: tag
               value: trap
 ```
-9 nodes: the 8 models of E1(a) plus `snap_campaigns`. 37 nodes in all when tests are included
+9 nodes: the 8 models of E1(a) plus `snap_campaigns`. 42 nodes in all when tests are included
 (`dbt ls --selector spend_nightly | wc -l`): tests come along with the models they test.
 </details>
 

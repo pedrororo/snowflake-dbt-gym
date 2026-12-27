@@ -23,7 +23,7 @@ What changes when the target is Snowflake, and what doesn't:
    source .env.snowflake
    make sf-build            # dbt build --target snowflake
    ```
-   Expected: the same summary as `make day1` (`PASS=47 WARN=2`), slower (a warehouse starts).
+   Expected: the same summary as `make day1` (`PASS=54 WARN=2`), slower (a warehouse starts).
 2. Run worksheet sections 1–2. Batch-1 numbers must match DuckDB: spend **484,122.94** (1,193 rows),
    orders **7,987** (228 refunded), MMM **478,289.65** (51 rows), **12** campaign versions.
 3. Morning 2: `make sf-put BATCH=2`, run S02's section 9, then `make sf-build` again.
