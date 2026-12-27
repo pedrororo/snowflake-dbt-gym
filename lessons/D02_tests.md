@@ -79,8 +79,8 @@ watch it fail with a diff: that's the output you'd paste into a pull request.
 
 <details><summary>Answer</summary>
 
-`ERROR=1 SKIP=11`: `fct_orders` and `mart_mmm_weekly` (everything downstream of `stg_orders`) plus their
-9 tests. `PASS=37`. The spend side still builds: it doesn't depend on `stg_orders`.
+`ERROR=1 SKIP=13`: `fct_orders` and `mart_mmm_weekly` (everything downstream of `stg_orders`) plus their
+11 tests. `PASS=42`. The spend side still builds: it doesn't depend on `stg_orders`.
 Note: with `error_if: ">1"` it would still only warn, because there is **1** distinct bad value.
 Put `">10"` back when you're done.
 </details>
